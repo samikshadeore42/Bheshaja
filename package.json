@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Privacy-first e-prescription, drug-safety guard and single-use dispensing on Sethu",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "demo": "tsx scripts/demo.ts",
     "test": "tsx --test test/rxshield.test.ts",
     "typecheck": "tsc --noEmit",
@@ -15,8 +18,19 @@
     "node": ">=20.6"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

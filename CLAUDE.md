@@ -45,10 +45,13 @@ registration, nothing run on their machine.
 | `src/lib/db.ts` | SQLite schema (node:sqlite): users, prescriptions, wallet, nonces, sessions, consent, abuse log, dispense lock |
 | `src/lib/pharmacy.ts` | Nonce, verify, dispense lock (DB primary key), doctor cancel, abuse log |
 | `schema/prescription.schema.json` | Credential schema |
+| `src/app/` | Next.js 16 app: 4 screens + API routes, per-role login cookies |
+| `src/lib/server/` | `getApp()` singleton (DB per mode in `data/`, Sethu, vault, demo users), auth helpers |
+| `src/lib/vault.ts` | AES-256-GCM PDF encryption, local blob store (`data/blobs`), hand-built PDF |
 | `scripts/` | `sethu-setup`, `sethu-smoke`, offline `demo` |
 | `test/rxshield.test.ts` | Tests |
 
-Commands: `npm install`, `npm test`, `npm run typecheck`, `npm run demo`,
+Commands: `npm run dev`, `npm run build`, `npm install`, `npm test`, `npm run typecheck`, `npm run demo`,
 `npm run sethu:setup`, `npm run sethu:smoke`.
 
 State at handoff: tests and type check passed in a Linux cloud workspace with
@@ -63,8 +66,11 @@ Node 22, against the mock. **Nothing has run against the real sandbox.**
 
 ## Known gaps to fix
 - DONE: random session id separate from the nonce, bound to the pharmacy id. Still to do:
-  the pharmacy login itself (web layer).
-- Pharmacy flow is in SQLite; the mock Sethu itself is still in memory.
+  DONE: pharmacy login (scrypt password, per-role httpOnly cookie).
+- DONE: all state in SQLite (`data/rxshield-<mode>.db`); mock Sethu state persisted in the kv table.
+- IPFS: user chose none for now. Encrypted PDFs go to `data/blobs`, id `local-sha256-<hex>`.
+- Live mode reads issuer/holder DIDs from `.sethu-state.json` (from `sethu:setup`).
+- Next.js type check is off in `next build` (TypeScript 7); `npm run typecheck` covers it.
 - DONE: abuse log reason comes from prescriptions.status (dispensed vs cancelled).
 - The mock does no cryptography.
 

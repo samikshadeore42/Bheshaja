@@ -23,6 +23,7 @@ export function createPharmacyService(sethu: SethuAdapter, db: Db = openDb()) {
     nonce: db.prepare(`SELECT * FROM nonces WHERE nonce = ?`),
     // Atomic single use: only one caller can flip used_at from NULL.
     useNonce: db.prepare(`UPDATE nonces SET used_at = ? WHERE nonce = ? AND used_at IS NULL AND expires_at > ?`),
+    outcome: db.prepare(`UPDATE nonces SET outcome_json = ? WHERE nonce = ?`),
     insertSession: db.prepare(`INSERT INTO sessions (session_id, nonce, pharmacy_id, claims_json, checks_json, created_at) VALUES (?, ?, ?, ?, ?, ?)`),
     session: db.prepare(`SELECT * FROM sessions WHERE session_id = ? AND closed_at IS NULL`),
     closeSession: db.prepare(`UPDATE sessions SET closed_at = ? WHERE session_id = ?`),
@@ -90,8 +91,9 @@ export function createPharmacyService(sethu: SethuAdapter, db: Db = openDb()) {
 
     nonceInfo(nonce: string) {
       const n = q.nonce.get(nonce) as any;
-      return n ? { nonce, audience: n.audience as string, requested: JSON.parse(n.requested_json) as string[],
-        expiresAt: n.expires_at as number, used: n.used_at != null } : null;
+      return n ? { nonce, audience: n.audience as string, pharmacyId: n.pharmacy_id as string,
+        requested: JSON.parse(n.requested_json) as string[], expiresAt: n.expires_at as number, used: n.used_at != null,
+        outcome: n.outcome_json ? (JSON.parse(n.outcome_json) as { ok: boolean; reason?: string; sessionId?: string; valid: boolean; failedChecks: string[]; claims: Record<string, unknown> }) : null } : null;
     },
 
     async submit(nonce: string, presentation: string): Promise<{ ok: boolean; reason?: string; sessionId?: string; result?: VerifyResult }> {
@@ -99,6 +101,10 @@ export function createPharmacyService(sethu: SethuAdapter, db: Db = openDb()) {
       // Mark used before any await, so a nonce is never accepted twice.
       if (!req || q.useNonce.run(Date.now(), nonce, Date.now()).changes !== 1) return { ok: false, reason: "NONCE_UNKNOWN_USED_OR_EXPIRED" };
       const result = await sethu.verify({ credential: presentation, nonce, audience: req.audience });
+      const out = (o: { ok: boolean; reason?: string; sessionId?: string }) => {
+        q.outcome.run(JSON.stringify({ ...o, valid: result.valid, failedChecks: result.failedChecks, claims: result.claims }), nonce);
+        return { ...o, result };
+      };
       if (!result.valid) {
         if (result.failedChecks.includes("revocation_status")) {
           // Drug and schedule only. Prefer our own record over whatever the reply revealed.
@@ -108,13 +114,13 @@ export function createPharmacyService(sethu: SethuAdapter, db: Db = openDb()) {
             String(rx?.drug_name ?? result.claims.drugName ?? "unknown"),
             String(rx?.schedule_class ?? result.claims.scheduleClass ?? "unknown"), reason);
         }
-        return { ok: false, reason: result.failedChecks.join(",") || "INVALID", result };
+        return out({ ok: false, reason: result.failedChecks.join(",") || "INVALID" });
       }
       // No safety flags shared means no clash check, so we refuse to proceed.
-      if (typeof result.claims.clinicalSafetyFlags !== "string") return { ok: false, reason: "SAFETY_FLAGS_NOT_SHARED", result };
+      if (typeof result.claims.clinicalSafetyFlags !== "string") return out({ ok: false, reason: "SAFETY_FLAGS_NOT_SHARED" });
       const sessionId = rand(24);
       q.insertSession.run(sessionId, nonce, req.pharmacy_id, JSON.stringify(result.claims), JSON.stringify(result.failedChecks), Date.now());
-      return { ok: true, sessionId, result };
+      return out({ ok: true, sessionId });
     },
 
     session: getSession,

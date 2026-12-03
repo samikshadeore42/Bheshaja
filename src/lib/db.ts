@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS nonces (
   requested_json TEXT NOT NULL,
   created_at     INTEGER NOT NULL,
   expires_at     INTEGER NOT NULL,
-  used_at        INTEGER
+  used_at        INTEGER,
+  outcome_json   TEXT             -- verify outcome, read back only by the pharmacy that asked
 );
 
 -- A verified scan. The session id is random and separate from the nonce
@@ -85,6 +86,23 @@ CREATE TABLE IF NOT EXISTS abuse_alerts (
   schedule_class TEXT NOT NULL,
   reason         TEXT NOT NULL
 );
+
+-- Logins. One cookie per role, so a presenter can switch screens without logging out.
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  token      TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL REFERENCES users(id),
+  expires_at INTEGER NOT NULL
+);
+
+-- AES-256-GCM keys for the encrypted prescription PDFs (Tier 2 holds only ciphertext).
+CREATE TABLE IF NOT EXISTS pdf_keys (
+  prescription_ref TEXT PRIMARY KEY,
+  cid              TEXT NOT NULL,
+  key_b64          TEXT NOT NULL
+);
+
+-- Small key-value store (mock Sethu state).
+CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL);
 
 -- The dispense lock: one row per prescription, ever. The PRIMARY KEY is the
 -- lock, so two concurrent dispenses cannot both insert.
