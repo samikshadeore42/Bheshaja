@@ -1,0 +1,22 @@
+{
+  "name": "rxshield",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-first e-prescription, drug-safety guard and single-use dispensing on Sethu",
+  "scripts": {
+    "demo": "tsx scripts/demo.ts",
+    "test": "tsx --test test/rxshield.test.ts",
+    "typecheck": "tsc --noEmit",
+    "sethu:setup": "tsx --env-file=.env scripts/sethu-setup.ts",
+    "sethu:smoke": "tsx --env-file=.env scripts/sethu-smoke.ts"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

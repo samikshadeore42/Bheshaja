@@ -1,0 +1,31 @@
+{
+  "name": "RxShield Prescription",
+  "version": "1.0.0",
+  "credential_type": "RxShieldPrescriptionCredential",
+  "json_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "prescriptionRef": { "type": "string" },
+      "drugName": { "type": "string" },
+      "dosage": { "type": "string" },
+      "quantity": { "type": "number" },
+      "scheduleClass": { "type": "string" },
+      "doctorLicenseTier": { "type": "string" },
+      "encryptedPdfCid": { "type": "string" },
+      "clinicalSafetyFlags": { "type": "string" },
+      "patientFullName": { "type": "string" },
+      "patientPhone": { "type": "string" },
+      "diagnosis": { "type": "string" },
+      "doctorPrivateNotes": { "type": "string" }
+    },
+    "required": [
+      "prescriptionRef", "drugName", "dosage", "quantity", "scheduleClass",
+      "doctorLicenseTier", "encryptedPdfCid", "clinicalSafetyFlags",
+      "patientFullName", "patientPhone", "diagnosis", "doctorPrivateNotes"
+    ]
+  },
+  "disclosable": [
+    "clinicalSafetyFlags", "patientFullName", "patientPhone", "diagnosis", "doctorPrivateNotes"
+  ]
+}
