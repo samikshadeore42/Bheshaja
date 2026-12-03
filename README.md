@@ -33,7 +33,8 @@ Never commit `.env`. The key stays on the server, never in browser code.
 - [x] Clash rules, over-ask guard, abuse log without patient identifiers
 - [ ] Team, API key, schema and issuer approved
 - [ ] Live run confirmed (response parsing is partly assumed until then)
-- [ ] SQLite storage
+- [x] SQLite storage (node:sqlite): nonces, sessions, dispense lock, abuse log, prescriptions
+- [ ] SQLite: users and logins, wallet, consent receipts wired into screens
 - [ ] AES-256-GCM encrypted prescription PDF on IPFS
 - [ ] Doctor (issue, cancel), Patient wallet, Pharmacy, Regulator screens
 - [ ] Slides and demo script

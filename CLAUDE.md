@@ -42,7 +42,8 @@ registration, nothing run on their machine.
 | `src/lib/sethu/` | Only code that calls Sethu: live client, offline mock, rate limiter |
 | `src/lib/safety/engine.ts` | Deterministic drug clash and allergy rules |
 | `src/lib/privacy.ts` | Over-ask guard |
-| `src/lib/pharmacy.ts` | Nonce, verify, dispense lock, abuse log (in memory) |
+| `src/lib/db.ts` | SQLite schema (node:sqlite): users, prescriptions, wallet, nonces, sessions, consent, abuse log, dispense lock |
+| `src/lib/pharmacy.ts` | Nonce, verify, dispense lock (DB primary key), doctor cancel, abuse log |
 | `schema/prescription.schema.json` | Credential schema |
 | `scripts/` | `sethu-setup`, `sethu-smoke`, offline `demo` |
 | `test/rxshield.test.ts` | Tests |
@@ -61,11 +62,10 @@ Node 22, against the mock. **Nothing has run against the real sandbox.**
   and schedule; otherwise look them up in our database).
 
 ## Known gaps to fix
-- `pharmacy.ts` uses the nonce as the session id. The nonce is visible in the QR,
-  so issue a separate random session id and require a pharmacy login.
-- All state is in memory.
-- The abuse log cannot tell "already dispensed" from "doctor cancelled" until the
-  database records the reason.
+- DONE: random session id separate from the nonce, bound to the pharmacy id. Still to do:
+  the pharmacy login itself (web layer).
+- Pharmacy flow is in SQLite; the mock Sethu itself is still in memory.
+- DONE: abuse log reason comes from prescriptions.status (dispensed vs cancelled).
 - The mock does no cryptography.
 
 ## Build order

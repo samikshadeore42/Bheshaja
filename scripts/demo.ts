@@ -13,7 +13,7 @@ await sethu.requestIssuer(issuer.did, "demo");
 
 console.log("MOCK MODE (no real cryptography)\n\n1. ISSUE");
 const cred = await sethu.issueCredential({ issuerDid: issuer.did, holderDid: holder.did, schemaId: "demo", claims: sampleClaims("RX-0001") });
-pharmacy.registerIssued("RX-0001", cred.credentialId);
+pharmacy.registerIssued("RX-0001", cred.credentialId, { drugName: "Alprazolam 0.5mg", scheduleClass: "H1" });
 console.log("   credential", cred.credentialId);
 
 console.log("2. HIDE PII");
