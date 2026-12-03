@@ -9,3 +9,6 @@ node_modules/
 data/
 next-env.d.ts
 *.tsbuildinfo
+
+# Teammate code dropped in for merging (never committed as is)
+incoming/
